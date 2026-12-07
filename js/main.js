@@ -28,6 +28,8 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  // Highlight the nav link for the section in the middle of the screen;
+  // sections without a link (hero, contact) clear the highlight.
   const navLinks = [...document.querySelectorAll(".nav-links a")];
   const sectionObserver = new IntersectionObserver((entries) => {
     entries.forEach((entry) => {
@@ -35,16 +37,15 @@
       navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + entry.target.id));
     });
   }, { rootMargin: "-45% 0px -50% 0px" });
-  navLinks.forEach((a) => {
-    const s = document.querySelector(a.getAttribute("href"));
-    if (s) sectionObserver.observe(s);
-  });
+  document.querySelectorAll("main > section[id]").forEach((s) => sectionObserver.observe(s));
 
   /* ---------- Mobile menu ---------- */
   const navToggle = document.getElementById("navToggle");
   const mobilePanel = document.getElementById("mobilePanel");
   function setMenu(open) {
+    if (open) mobilePanel.style.top = nav.getBoundingClientRect().bottom + "px";
     mobilePanel.classList.toggle("open", open);
+    document.body.classList.toggle("menu-open", open);
     navToggle.setAttribute("aria-expanded", String(open));
     navToggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
   }
@@ -166,6 +167,10 @@
   /* ---------- Contact form: Supabase (record) + Formspree (email alert) ---------- */
   const form = document.getElementById("contact-form");
   if (!form) return;
+  const pillar = form.querySelector("select");
+  const markEmpty = () => pillar.classList.toggle("empty", !pillar.value);
+  pillar.addEventListener("change", markEmpty);
+  markEmpty();
   const btn = document.getElementById("submit-btn");
   const btnLabel = btn.querySelector(".btn-label");
   const successBox = document.getElementById("fs-success");
@@ -184,6 +189,7 @@
 
     function done() {
       form.reset();
+      markEmpty();
       form.hidden = true;
       successBox.classList.add("show");
       successBox.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });

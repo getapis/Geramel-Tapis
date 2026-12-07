@@ -70,6 +70,7 @@
       <li><a href="#about">About</a></li>
       <li><a href="#program">Services</a></li>
       <li><a href="#systems">Systems</a></li>
+      <li><a href="#log">Experience</a></li>
       <li><a href="#impact">Impact</a></li>
       <li><a href="#testimonials">Reviews</a></li>
       <li><a href="#tools">Tools</a></li>
@@ -80,13 +81,24 @@
   <div class="scroll-progress" aria-hidden="true"></div>
 </nav>
 <div class="mobile-panel" id="mobilePanel">
-  <a href="#about">About</a>
-  <a href="#program">Services</a>
-  <a href="#systems">Systems</a>
-  <a href="#impact">Impact</a>
-  <a href="#testimonials">Reviews</a>
-  <a href="#tools">Tools</a>
-  <a href="#contact">Contact</a>
+  <div class="mp-links" role="navigation" aria-label="Mobile">
+    <a href="#about" style="--i:0"><span>01</span>About</a>
+    <a href="#program" style="--i:1"><span>02</span>Services</a>
+    <a href="#systems" style="--i:2"><span>03</span>Systems</a>
+    <a href="#log" style="--i:3"><span>04</span>Experience</a>
+    <a href="#impact" style="--i:4"><span>05</span>Impact</a>
+    <a href="#testimonials" style="--i:5"><span>06</span>Reviews</a>
+    <a href="#tools" style="--i:6"><span>07</span>Tools</a>
+  </div>
+  <div class="mp-foot">
+    <a href="#contact" class="btn-primary">Let's talk
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <div class="mp-social">
+      <a href="https://linkedin.com/in/gerameltapis" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      <a href="https://www.instagram.com/ameltaps/" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+    </div>
+  </div>
 </div>
 
 <main id="main">
@@ -275,7 +287,7 @@
   </div>
   <div class="log-list">
     <div class="log-item reveal">
-      <div class="log-date">APR 2026 &mdash; PRESENT<br>Remote<span class="log-tag">Current</span></div>
+      <div class="log-date"><span class="log-when">APR 2026 &mdash; PRESENT</span><span class="log-where">Remote</span><span class="log-tag">Current</span></div>
       <div>
         <div class="log-role">General VA &mdash; Gym Owner Partner</div>
         <div class="log-company">WrkPod</div>
@@ -293,7 +305,7 @@
       </div>
     </div>
     <div class="log-item reveal">
-      <div class="log-date">FEB 2025 &mdash; FEB 2026<br>Remote</div>
+      <div class="log-date"><span class="log-when">FEB 2025 &mdash; FEB 2026</span><span class="log-where">Remote</span></div>
       <div>
         <div class="log-role">Fractional CX Support</div>
         <div class="log-company">Remote</div>
@@ -306,7 +318,7 @@
       </div>
     </div>
     <div class="log-item reveal">
-      <div class="log-date">JUL 2019 &mdash; MAR 2025<br>Remote &amp; Hybrid</div>
+      <div class="log-date"><span class="log-when">JUL 2019 &mdash; MAR 2025</span><span class="log-where">Remote &amp; Hybrid</span></div>
       <div>
         <div class="log-role">Customer Support &amp; QA Supervisor</div>
         <div class="log-company">Alorica</div>
@@ -320,7 +332,7 @@
       </div>
     </div>
     <div class="log-item reveal">
-      <div class="log-date">SEP 2022 &mdash; APR 2023<br>Remote<span class="log-tag part">Part-time</span></div>
+      <div class="log-date"><span class="log-when">SEP 2022 &mdash; APR 2023</span><span class="log-where">Remote</span><span class="log-tag part">Part-time</span></div>
       <div>
         <div class="log-role">Customer Service &amp; Sales Support</div>
         <div class="log-company">INS LLC &mdash; Real Estate</div>
@@ -332,7 +344,7 @@
       </div>
     </div>
     <div class="log-item reveal">
-      <div class="log-date">JUL 2020 &mdash; JAN 2023<br>Remote<span class="log-tag part">Part-time</span></div>
+      <div class="log-date"><span class="log-when">JUL 2020 &mdash; JAN 2023</span><span class="log-where">Remote</span><span class="log-tag part">Part-time</span></div>
       <div>
         <div class="log-role">E-commerce &amp; Virtual Support</div>
         <div class="log-company">Empire Ecommerce / Wealth Accelerators</div>
@@ -344,7 +356,7 @@
       </div>
     </div>
     <div class="log-item reveal">
-      <div class="log-date">MAY 2018 &mdash; JUL 2019<br>Onsite</div>
+      <div class="log-date"><span class="log-when">MAY 2018 &mdash; JUL 2019</span><span class="log-where">Onsite</span></div>
       <div>
         <div class="log-role">Customer Service &amp; Technical Support</div>
         <div class="log-company">Wish &amp; DIRECTV</div>
@@ -457,26 +469,28 @@
       <div class="eyebrow">Let's Talk</div>
       <h2 class="section-title">What’s taking you away from your members?</h2>
       <p class="section-sub">I’m currently supporting an Australian gym owner through WrkPod and open to additional part-time work with gym owners. Tell me where you’re based, what needs attention, and your preferred support hours so we can check the fit.</p>
-      <div class="contact-list">
-        <a href="mailto:tapisgeramel@gmail.com" class="contact-item">
-          <div><div class="ci-label">Email</div><div class="ci-value">tapisgeramel@gmail.com</div></div>
+      <div class="contact-links">
+        <a href="mailto:tapisgeramel@gmail.com" class="contact-card">
+          <span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+          <span class="cc-text"><span class="ci-label">Email</span><span class="ci-value">tapisgeramel@gmail.com</span></span>
+          <span class="cc-arrow" aria-hidden="true">→</span>
         </a>
-        <a href="https://linkedin.com/in/gerameltapis" target="_blank" rel="noopener noreferrer" class="contact-item">
-          <div><div class="ci-label">LinkedIn</div><div class="ci-value">linkedin.com/in/gerameltapis</div></div>
+        <a href="https://linkedin.com/in/gerameltapis" target="_blank" rel="noopener noreferrer" class="contact-card">
+          <span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 10v7M8 7v.01M12 17v-4a2 2 0 0 1 4 0v4M12 10v7"/></svg></span>
+          <span class="cc-text"><span class="ci-label">LinkedIn</span><span class="ci-value">gerameltapis</span></span>
+          <span class="cc-arrow" aria-hidden="true">↗</span>
         </a>
-        <a href="https://www.instagram.com/ameltaps/" target="_blank" rel="noopener noreferrer" class="contact-item">
-          <div><div class="ci-label">Instagram</div><div class="ci-value">@ameltaps</div></div>
+        <a href="https://www.instagram.com/ameltaps/" target="_blank" rel="noopener noreferrer" class="contact-card">
+          <span class="cc-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5v.01"/></svg></span>
+          <span class="cc-text"><span class="ci-label">Instagram</span><span class="ci-value">@ameltaps</span></span>
+          <span class="cc-arrow" aria-hidden="true">↗</span>
         </a>
-        <div class="contact-item">
-          <div><div class="ci-label">Based in</div><div class="ci-value">Negros Oriental, Philippines</div></div>
-        </div>
-        <div class="contact-item">
-          <div><div class="ci-label">Time zone</div><div class="ci-value">GMT+8 &middot; AEST overlap</div></div>
-        </div>
-        <div class="contact-item">
-          <div><div class="ci-label">Status</div><div class="ci-value">Placed via WrkPod &middot; open part-time &amp; for VA referrals</div></div>
-        </div>
       </div>
+      <dl class="contact-facts">
+        <div><dt>Based in</dt><dd>Negros Oriental, Philippines</dd></div>
+        <div><dt>Time zone</dt><dd>GMT+8 &middot; AEST overlap</dd></div>
+        <div><dt>Status</dt><dd>Placed via WrkPod &middot; open part-time &amp; for VA referrals</dd></div>
+      </dl>
     </div>
     <div class="reveal reveal-d1">
       <div class="form-msg success" id="fs-success" role="status">
@@ -532,13 +546,20 @@
 </main>
 
 <footer>
-  <div class="footer-logo">GYM INTELLIGENCE PARTNER</div>
-  <div class="footer-tag">Support behind every strong gym.</div>
-  <div class="footer-socials" aria-label="Social profiles">
-    <a href="https://linkedin.com/in/gerameltapis" target="_blank" rel="noopener noreferrer" aria-label="Geramel Tapis on LinkedIn">LinkedIn <span aria-hidden="true">↗</span></a>
-    <a href="https://www.instagram.com/ameltaps/" target="_blank" rel="noopener noreferrer" aria-label="Geramel Tapis on Instagram">Instagram <span aria-hidden="true">↗</span></a>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">GYM INTELLIGENCE PARTNER</div>
+      <div class="footer-tag">Support behind every strong gym.</div>
+    </div>
+    <div class="footer-socials" aria-label="Social profiles">
+      <a href="https://linkedin.com/in/gerameltapis" target="_blank" rel="noopener noreferrer" aria-label="Geramel Tapis on LinkedIn">LinkedIn <span aria-hidden="true">↗</span></a>
+      <a href="https://www.instagram.com/ameltaps/" target="_blank" rel="noopener noreferrer" aria-label="Geramel Tapis on Instagram">Instagram <span aria-hidden="true">↗</span></a>
+    </div>
   </div>
-  <div class="footer-copy">&copy; 2026 Geramel Tapis</div>
+  <div class="footer-bottom">
+    <div class="footer-copy">&copy; 2026 Geramel Tapis</div>
+    <a href="#top" class="to-top">Back to top <span aria-hidden="true">↑</span></a>
+  </div>
 </footer>
 </body>
 </html>
