@@ -47,6 +47,7 @@
     <div class="brand">GYM INTELLIGENCE PARTNER <span>Admin</span></div>
     <nav class="tabs" role="tablist">
       <button class="tab active" role="tab" aria-selected="true" data-tab="leads">Leads <span class="badge" id="new-badge" hidden>0</span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="prospects">Prospects <span class="badge" id="due-badge" hidden>0</span></button>
       <button class="tab" role="tab" aria-selected="false" data-tab="testimonials">Testimonials</button>
     </nav>
     <div class="who">
@@ -73,6 +74,25 @@
       <div class="filters" id="filters" role="group" aria-label="Filter by status"></div>
       <div id="leads-list" class="list"></div>
       <p class="empty muted" id="leads-empty" hidden>No leads match.</p>
+    </section>
+
+    <!-- PROSPECTS -->
+    <section id="tab-prospects" class="tab-panel" hidden>
+      <div class="panel-head">
+        <div>
+          <h1>Prospects</h1>
+          <p class="muted">Gym owners we're reaching out to. Write each email here, send it from your own inbox, then mark it sent.</p>
+        </div>
+        <div class="head-actions">
+          <input type="search" id="p-search" placeholder="Search owner, gym, location, notes…" aria-label="Search prospects">
+          <button class="btn ghost" id="p-export">Export CSV</button>
+          <button class="btn primary" id="p-add">+ Add prospect</button>
+        </div>
+      </div>
+      <div class="kpis" id="p-kpis"></div>
+      <div class="filters" id="p-filters" role="group" aria-label="Filter by stage"></div>
+      <div id="p-list" class="list"></div>
+      <p class="empty muted" id="p-empty" hidden>No prospects match.</p>
     </section>
 
     <!-- TESTIMONIALS -->
