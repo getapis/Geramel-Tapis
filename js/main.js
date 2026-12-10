@@ -229,3 +229,24 @@
     }
   });
 })();
+
+/* ---------- Videos: big play button, only one plays at a time ---------- */
+(() => {
+  const films = [...document.querySelectorAll("video.film")];
+  films.forEach((v) => {
+    const frame = v.closest(".film-frame");
+    v.removeAttribute("controls");
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "film-play";
+    btn.setAttribute("aria-label", "Play video with sound");
+    btn.innerHTML = '<svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M7 4v16l13-8z"/></svg>';
+    frame.appendChild(btn);
+    btn.addEventListener("click", () => { v.controls = true; v.play(); });
+    v.addEventListener("play", () => {
+      frame.classList.add("playing");
+      films.forEach((o) => { if (o !== v) o.pause(); });
+    });
+    v.addEventListener("ended", () => { frame.classList.remove("playing"); v.controls = false; v.load(); });
+  });
+})();
