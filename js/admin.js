@@ -379,6 +379,19 @@
     { day: 20, label: "Email 4 · Close the loop", subject: "Close the loop?",
       body: "Hi {first},\n\nI've sent a few notes about member retention at {gym} and haven't heard back. Totally fine, I know how flat out owners are.\n\nShould I close the loop? A one-word reply is perfect:\n\"yes\" = let's talk\n\"later\" = check back in a few months\n\"no\" = no more emails\n\nEither way, all the best with {gym}.\n\n" }
   ];
+  // Premium (tier P): multi-site owners. Leads with the $500 audit; the retainer price is for the call, never email.
+  const PSEQ = [
+    { day: 0, label: "Email 1 · January sign-ups", subject: "{gym}'s January sign-ups",
+      body: "Hi {first},\n\n{opener}\n\nJanuary brings more new members than any other month. Across {sites}, who follows them up when one goes quiet in week two?\n\nI'm Ram. I run operations and build systems for an Australian gym owner:\n- new-member tracking that runs itself\n- an attendance list that flags drop-offs\n- a weekly report the owner reads in five minutes\n\nThere are two-minute videos of each on my site below.\n\nWorth a look for {gym}?\n\n" },
+    { day: 4, label: "Email 2 · Monday numbers", subject: "Re: {gym}'s January sign-ups",
+      body: "Hi {first},\n\nOne pattern I see in every multi-site gym: each location tracks follow-ups differently, so the owner only sees cancellations, not the drift before them.\n\nThree numbers worth checking every Monday, per site:\n1. New members with no booking in week 2 or 3.\n2. Regulars who dropped from 3 sessions a week to 1.\n3. Members on hold with no return date.\n\nHappy to set this up for {gym}, or just use the list.\n\n" },
+    { day: 10, label: "Email 3 · The audit", subject: "A fixed-price audit for {gym}",
+      body: "Hi {first},\n\nIf it helps to start small: I do a 2-week Retention & Follow-up Audit for a fixed $500.\n\nYou get:\n- who you're losing, and when, by location\n- where new leads and members go cold\n- the 5 fixes worth making first, in order\n\nYou share read-only exports. I do the work and walk you through it on a 30-minute call.\n\nWant me to send the details?\n\n" },
+    { day: 20, label: "Email 4 · Close the loop", subject: "Close the loop?",
+      body: "Hi {first},\n\nI've sent a few notes and haven't heard back. No problem, January is flat out.\n\nOne word is perfect:\n\"yes\" = send the audit details\n\"later\" = check back in March\n\"no\" = no more emails\n\nAll the best with {gym}.\n\n" }
+  ];
+  const seqFor = (p) => (p.tier === "P" ? PSEQ : SEQ);
+  const TIER_ORDER = { P: 0, A: 1, B: 2, C: 3 };
   const STAGES = ["to research", "engaging", "contacted", "replied", "snapshot offered", "snapshot done", "call booked", "client", "not a fit", "opted out"];
   const CLOSED = new Set(["client", "not a fit", "opted out"]);
   let pros = [];
@@ -392,11 +405,11 @@
   function fill(tpl, p) {
     const first = p.first_name || (p.owner_name || "").split(" ")[0];
     return tpl.replaceAll("{first}", first).replaceAll("{gym}", p.gym)
-      .replaceAll("{opener}", p.opener || "").replaceAll("{result}", CASE_RESULT ? "\n" + CASE_RESULT + "\n" : "")
+      .replaceAll("{opener}", p.opener || "").replaceAll("{sites}", p.sites || "your locations").replaceAll("{result}", CASE_RESULT ? "\n" + CASE_RESULT + "\n" : "")
       .replace(/\n{3,}/g, "\n\n");
   }
   function emailFor(p, step) {
-    const s = SEQ[step];
+    const s = seqFor(p)[step];
     return { subject: fill(s.subject, p), body: fill(s.body, p) + SIGNATURE };
   }
 
@@ -414,10 +427,11 @@
       if (pFilter === "open" && CLOSED.has(p.stage)) return false;
       if (pFilter === "due" && !isDue(p)) return false;
       if (pFilter === "tierA" && (p.tier !== "A" || CLOSED.has(p.stage))) return false;
+      if (pFilter === "premium" && (p.tier !== "P" || CLOSED.has(p.stage))) return false;
       if (STAGES.includes(pFilter) && p.stage !== pFilter) return false;
       if (!q) return true;
       return [p.owner_name, p.gym, p.location, p.email, p.notes, p.gym_type].some((v) => (v || "").toLowerCase().includes(q));
-    }).sort((a, b) => (isDue(b) - isDue(a)) || a.tier.localeCompare(b.tier));
+    }).sort((a, b) => (isDue(b) - isDue(a)) || ((TIER_ORDER[a.tier] ?? 9) - (TIER_ORDER[b.tier] ?? 9)));
   }
 
   function renderPKpis() {
@@ -438,6 +452,7 @@
   function renderPFilters() {
     const count = (s) => pros.filter((p) => p.stage === s).length;
     const opts = [["open", "Open", pros.filter((p) => !CLOSED.has(p.stage)).length], ["due", "Due today", pros.filter(isDue).length],
+      ["premium", "Premium", pros.filter((p) => p.tier === "P" && !CLOSED.has(p.stage)).length],
       ["tierA", "Tier A", pros.filter((p) => p.tier === "A" && !CLOSED.has(p.stage)).length],
       ...STAGES.map((s) => [s, s[0].toUpperCase() + s.slice(1), count(s)]).filter(([, , n]) => n)];
     $("p-filters").replaceChildren(...opts.map(([key, label, n]) =>
@@ -491,6 +506,7 @@
       ...field("email_source", "Where the email was found"),
       ...field("first_name", "First name used in emails"),
       ...field("opener", "Personal opening line (email 1)", null, 3),
+      ...(p.tier === "P" ? field("sites", "Sites, as said in email 1 (e.g. \"all three gyms\")") : []),
       ...field("website", "Website"), ...field("instagram", "Instagram"), ...field("linkedin_url", "LinkedIn URL"),
       ...field("notes", "Notes", null, 4));
     const saveBtn = h("button", { class: "btn primary small", disabled: true }, "Save changes");
@@ -505,6 +521,7 @@
 
     // ---- Email sequence ----
     const nextStep = p.email_step; // 0-based index of the next email to send
+    const SEQ = seqFor(p); // premium prospects get the premium sequence
     const seqBox = h("div", { class: "seq" }, h("div", { class: "seq-head" }, "Email sequence"),
       h("div", { class: "seq-steps" }, SEQ.map((s, k) => h("span", { class: "step" + (k < p.email_step ? " done" : k === nextStep ? " next" : "") }, `${k + 1}`))));
     if (p.opted_out) seqBox.append(h("p", { class: "muted" }, `Opted out ${p.opted_out_at ? new Date(p.opted_out_at).toLocaleDateString() : ""}. Never email again.`));

@@ -85,3 +85,8 @@ end $$;
 
 revoke all on public.prospects, public.prospect_log from anon, authenticated;
 grant select, insert, update, delete on public.prospects, public.prospect_log to authenticated;
+
+-- 14 Dec 2026: premium tier P (multi-site owners) + "sites" wording used in the premium emails. Safe to re-run.
+alter table public.prospects drop constraint if exists prospects_tier_check;
+alter table public.prospects add constraint prospects_tier_check check (tier in ('P', 'A', 'B', 'C'));
+alter table public.prospects add column if not exists sites text check (char_length(sites) <= 80);
