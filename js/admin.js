@@ -54,7 +54,7 @@
     }
     $("who-email").textContent = session.user.email;
     show("app");
-    if (!booted) { booted = true; loadLeads(); loadProspects(); loadTestimonials(); subscribeLeads(); }
+    if (!booted) { booted = true; loadLeads(); loadProspects(); loadLinkedIn(); loadTestimonials(); subscribeLeads(); }
   }
 
   $("login-form").addEventListener("submit", async (e) => {
@@ -411,6 +411,53 @@
   function emailFor(p, step) {
     const s = seqFor(p)[step];
     return { subject: fill(s.subject, p), body: fill(s.body, p) + SIGNATURE };
+  }
+
+  /* ---- LinkedIn counter: Ram sends everything himself; this only counts it and warns before limits ---- */
+  // Free account: ~3-5 personalised notes a month; ~100 invites a week (unofficial). Safe caps below.
+  const LI = [
+    { kind: "invite", label: "Invite", caps: [["day", 15], ["week", 80]] },
+    { kind: "invite_note", label: "Invite + note", caps: [["month", 5]] },
+    { kind: "comment", label: "Comment", caps: [["day", 10]] },
+    { kind: "like", label: "Like", caps: [["day", 30]] },
+    { kind: "message", label: "Message", caps: [["day", 20]] }
+  ];
+  const WINDOW = { day: "today", week: "7 days", month: "30 days" };
+  let liRows = [];
+  const since = (w) => {
+    const d = new Date();
+    if (w === "day") { d.setHours(0, 0, 0, 0); return d; }
+    d.setDate(d.getDate() - (w === "week" ? 7 : 30)); return d;
+  };
+  // an invite with a note is still an invite
+  const liCount = (kind, w) => liRows.filter((r) => (r.kind === kind || (kind === "invite" && r.kind === "invite_note")) && new Date(r.created_at) >= since(w)).length;
+  async function loadLinkedIn() {
+    const { data, error } = await sb.from("linkedin_activity").select("id, kind, created_at").gte("created_at", since("month").toISOString()).order("created_at", { ascending: false }).limit(2000);
+    if (error) { $("li-bar").replaceChildren(h("p", { class: "muted small" }, "LinkedIn counter unavailable: " + error.message)); return; }
+    liRows = data; renderLinkedIn();
+  }
+  function renderLinkedIn() {
+    const items = LI.map((t) => {
+      const parts = t.caps.map(([w, cap]) => { const n = liCount(t.kind, w); return { w, cap, n, over: n >= cap, near: n >= cap * 0.8 }; });
+      const over = parts.some((p) => p.over), near = parts.some((p) => p.near);
+      const btn = h("button", { class: "li-item" + (over ? " over" : near ? " near" : ""), title: "Log one " + t.label.toLowerCase() + " you sent yourself",
+        onclick: async () => {
+          if (over && !confirm(`You're at the safe limit for ${t.label.toLowerCase()}s (${parts.filter((p) => p.over).map((p) => `${p.n}/${p.cap} ${WINDOW[p.w]}`).join(", ")}). Best to stop for now. Log it anyway?`)) return;
+          const { data, error } = await sb.from("linkedin_activity").insert({ kind: t.kind }).select("id, kind, created_at").single();
+          if (error) return toast("Couldn't log: " + error.message, true);
+          liRows.unshift(data); renderLinkedIn(); toast(t.label + " logged");
+        } },
+        h("span", { class: "li-label" }, "+ " + t.label),
+        h("span", { class: "li-nums" }, parts.map((p) => `${p.n}/${p.cap} ${WINDOW[p.w]}`).join(" · ")));
+      return btn;
+    });
+    const undo = h("button", { class: "btn ghost small", disabled: !liRows.length, onclick: async () => {
+      const last = liRows[0]; if (!last) return;
+      const { error } = await sb.from("linkedin_activity").delete().eq("id", last.id);
+      if (error) return toast("Couldn't undo: " + error.message, true);
+      liRows.shift(); renderLinkedIn(); toast("Removed last entry");
+    } }, "Undo last");
+    $("li-bar").replaceChildren(h("div", { class: "li-head" }, h("strong", {}, "LinkedIn today"), h("span", { class: "muted small" }, "You send by hand. Tap after each one."), undo), h("div", { class: "li-items" }, ...items));
   }
 
   async function loadProspects() {

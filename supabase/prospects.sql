@@ -90,3 +90,19 @@ grant select, insert, update, delete on public.prospects, public.prospect_log to
 alter table public.prospects drop constraint if exists prospects_tier_check;
 alter table public.prospects add constraint prospects_tier_check check (tier in ('P', 'A', 'B', 'C'));
 alter table public.prospects add column if not exists sites text check (char_length(sites) <= 80);
+
+-- 14 Dec 2026: LinkedIn activity counter (Ram sends everything by hand; this only counts it). Safe to re-run.
+create table if not exists public.linkedin_activity (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  kind text not null check (kind in ('invite', 'invite_note', 'comment', 'like', 'message', 'follow')),
+  prospect_id uuid references public.prospects (id) on delete set null,
+  note text check (char_length(note) <= 300)
+);
+create index if not exists linkedin_activity_time_idx on public.linkedin_activity (created_at desc);
+alter table public.linkedin_activity enable row level security;
+drop policy if exists "admins all linkedin_activity" on public.linkedin_activity;
+create policy "admins all linkedin_activity" on public.linkedin_activity for all to authenticated
+  using ((select public.is_admin())) with check ((select public.is_admin()));
+revoke all on public.linkedin_activity from anon, authenticated;
+grant select, insert, delete on public.linkedin_activity to authenticated;
